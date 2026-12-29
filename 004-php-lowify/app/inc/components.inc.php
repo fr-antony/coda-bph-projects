@@ -80,6 +80,24 @@ function renderAlbumCard(array $albumData): string {
 }
 
 function renderHeader(string $page): string {
+	if (isset($_SESSION['user_id'])) {
+		$emailUser = htmlspecialchars($_SESSION["user_email"]);
+		$navUser = <<<HTML
+			<span class="hidden sm:flex items-center gap-2 max-w-56 rounded-full bg-[#1f1f1f] py-1 pl-1 pr-3 text-sm font-bold text-white" title="$emailUser">
+				<span class="grid place-items-center size-8 shrink-0 rounded-full bg-[#1ed760] text-black">
+					<svg viewBox="0 0 24 24" class="size-4" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1.5h16V19c0-2.8-3.6-5-8-5z" fill="currentColor"/></svg>
+				</span>
+				<span class="truncate">$emailUser</span>
+			</span>
+			<a href="/logout.php" class="whitespace-nowrap rounded-full bg-white px-4 py-2 sm:px-6 sm:py-3 text-sm font-bold text-black hover:scale-105 hover:bg-[#f0f0f0] transition">Se déconnecter</a>
+		HTML;
+	} else {
+		$navUser = <<<HTML
+			<a href="/register.php" class="hidden sm:inline px-4 py-2 text-sm font-bold text-[#b3b3b3] hover:text-white hover:scale-105 transition">S'inscrire</a>
+			<a href="/login.php" class="whitespace-nowrap rounded-full bg-white px-4 py-2 sm:px-6 sm:py-3 text-sm font-bold text-black hover:scale-105 hover:bg-[#f0f0f0] transition">Se connecter</a>
+		HTML;
+	}
+
 	return <<<HTML
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">
@@ -98,7 +116,7 @@ function renderHeader(string $page): string {
 				<a href="/index.php" title="Accueil" class="grid place-items-center size-12 shrink-0 rounded-full bg-[#1f1f1f] text-[#b3b3b3] hover:text-white hover:scale-105 transition">
 					<svg viewBox="0 0 24 24" class="size-6" aria-hidden="true"><path d="M12.5 3.25a1 1 0 0 0-1 0l-7.5 4.5A1 1 0 0 0 3.5 8.6V20a1 1 0 0 0 1 1h5v-6h5v6h5a1 1 0 0 0 1-1V8.6a1 1 0 0 0-.5-.86l-7.5-4.5z" fill="currentColor"/></svg>
 				</a>
-				<form method="GET" action="search.php" class="w-[min(474px,60vw)]">
+				<form method="GET" action="search.php" class="w-[min(474px,42vw)] sm:w-[min(474px,50vw)]">
 					<label class="group flex items-center gap-3 h-12 rounded-full bg-[#1f1f1f] pl-3 pr-2 ring-1 ring-transparent hover:bg-[#2a2a2a] hover:ring-[#333] focus-within:ring-2 focus-within:ring-white transition">
 						<svg viewBox="0 0 24 24" class="size-6 shrink-0 text-[#b3b3b3] group-focus-within:text-white" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.92 12.1l4.24 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg>
 						<input type="text" name="query" placeholder="Que souhaitez-vous écouter ?"
@@ -110,7 +128,10 @@ function renderHeader(string $page): string {
 				</form>
 			</div>
 
-			<div class="justify-self-end"></div>
+			<!-- Compte : e-mail + déconnexion si connecté, sinon inscription / connexion -->
+			<div class="justify-self-end flex items-center gap-2">
+				$navUser
+			</div>
 		</header>
 
 		<!-- Bibliothèque (colonne de gauche, écrans larges) -->
@@ -137,5 +158,11 @@ function renderHeader(string $page): string {
 				</div>
 			</div>
 		</aside>
+	HTML;
+}
+
+function renderRegister(string $register): string {
+	return <<<HTML
+		<li class="marker:text-white/80">$register</li>
 	HTML;
 }

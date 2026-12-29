@@ -33,3 +33,30 @@ function monthly_listeners(int $number): string {
 		return $number;
 	}
 }
+
+/**
+ * Vérifie si le mot de passe est valide
+ * @param string $password Mot de passe de l'utilisateur
+ * @return array Retourne ce qu'il ne va pas
+ */
+function validatePassword(string $password): array {
+	$result = [];
+
+	if (12 > iconv_strlen($password, "UTF-8")) {
+		$result[] = "Doit être supérieur ou égal à 12 caractères";
+	}
+	if (0 === preg_match('/[A-Z]/', $password)) {
+		$result[] = "Doit contenir au moins une majuscule";
+	}
+	if (0 === preg_match('/[a-z]/', $password)) {
+		$result[] = "Doit contenir au moins une minuscule";
+	}
+	if (0 === preg_match('/[0-9]/', $password)) {
+		$result[] = "Doit contenir au moins un chiffre";
+	}
+	if (0 === preg_match('/[^a-zA-Z0-9]/', $password)) {
+		$result[] = "Doit contenir au moins un caractère spécial";
+	}
+
+	return $result;
+}
