@@ -34,25 +34,29 @@ if (true === isset($_POST["email"])) {
 }
 
 if ("POST" === $_SERVER["REQUEST_METHOD"]) {
-	$login = [];
-	try {
-		$login = $db->executeQuery(<<<SQL
-			SELECT email, id, password
-			FROM user
-			WHERE email = :email
-		SQL, ['email' => $_POST["email"]]);
-	} catch (PDOException $e) {
-		handleError("Impossible de vérifier l’adresse e-mail.");
-	}
+	if (isset($_POST["email"], $_POST["password"])) {
+		$login = [];
+		try {
+			$login = $db->executeQuery(<<<SQL
+				SELECT email, id, password
+				FROM user
+				WHERE email = :email
+			SQL, ['email' => $_POST["email"]]);
+		} catch (PDOException $e) {
+			handleError("Impossible de vérifier l’adresse e-mail.");
+		}
 
-	if (!empty($login) && password_verify($_POST["password"], $login[0]["password"])) {
-		session_regenerate_id(true);
-		$_SESSION['user_id'] = $login[0]["id"];
-		$_SESSION['user_email'] = $login[0]["email"];
-		header("Location: /index.php");
-		exit;
+		if (!empty($login) && password_verify($_POST["password"], $login[0]["password"])) {
+			session_regenerate_id(true);
+			$_SESSION['user_id'] = $login[0]["id"];
+			$_SESSION['user_email'] = $login[0]["email"];
+			header("Location: /index.php");
+			exit;
+		} else {
+			$erreurForm[] = "E-mail ou mot de passe incorrect.";
+		}
 	} else {
-		$erreurForm[] = "E-mail ou mot de passe incorrect.";
+		$erreurForm[] = "Information incomplète.";
 	}
 }
 

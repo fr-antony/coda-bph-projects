@@ -42,7 +42,7 @@ try {
 }
 
 if (1 !== count($artists)) {
-    handleError("Impossible de trouvé l'artiste.");
+    handleError("Impossible de trouver l'artiste.");
 }
 
 $artist = $artists[0];

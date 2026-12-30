@@ -32,44 +32,48 @@ if (true === isset($_POST["email"])) {
 }
 
 if ("POST" === $_SERVER["REQUEST_METHOD"]) {
-	if (!filter_var($_POST["email"], FILTER_VALIDATE_EMAIL)) {
-		$erreurForm[] = "E-mail invalide";
-	}
-	if ($_POST["password"] !== $_POST["confirm-password"]) {
-		$erreurForm[] = "Mot de passe invalide";
-	}
-
-	$similarAccount = [];
-	try {
-		$similarAccount = $db->executeQuery(<<<SQL
-			SELECT email
-			FROM user
-			WHERE email = :email
-		SQL, ['email' => $_POST["email"]]);
-	} catch (PDOException $e) {
-		handleError("Impossible de vérifier l’adresse e-mail.");
-	}
-
-	if (true !== empty($similarAccount)) {
-		$erreurForm[] = "Un compte existe déjà avec cet e-mail.";
-	}
-
-	$validatePassword = validatePassword($_POST["password"]);
-	$erreurForm = array_merge($erreurForm, $validatePassword);
-
-	if (true === empty($erreurForm)) {
-		try {
-			$register = $db->executeUpdate(<<<SQL
-				INSERT INTO user (email, password)
-				VALUES (:email, :password)
-			SQL, ['email' => $_POST["email"], 'password' => password_hash($_POST["password"], PASSWORD_DEFAULT)]);
-
-			header("Location: /login.php?registered=1");
-
-			exit;
-		} catch (PDOException $e) {
-			handleError("Impossible d'enregistrer le compte.");
+	if (isset($_POST["email"], $_POST["password"], $_POST["confirm-password"])) {
+		if (!filter_var($_POST["email"], FILTER_VALIDATE_EMAIL)) {
+			$erreurForm[] = "E-mail invalide";
 		}
+		if ($_POST["password"] !== $_POST["confirm-password"]) {
+			$erreurForm[] = "Les mots de passe ne correspondent pas.";
+		}
+
+		$similarAccount = [];
+		try {
+			$similarAccount = $db->executeQuery(<<<SQL
+				SELECT email
+				FROM user
+				WHERE email = :email
+			SQL, ['email' => $_POST["email"]]);
+		} catch (PDOException $e) {
+			handleError("Impossible de vérifier l’adresse e-mail.");
+		}
+
+		if (true !== empty($similarAccount)) {
+			$erreurForm[] = "Un compte existe déjà avec cet e-mail.";
+		}
+
+		$validatePassword = validatePassword($_POST["password"]);
+		$erreurForm = array_merge($erreurForm, $validatePassword);
+
+		if (true === empty($erreurForm)) {
+			try {
+				$register = $db->executeUpdate(<<<SQL
+					INSERT INTO user (email, password)
+					VALUES (:email, :password)
+				SQL, ['email' => $_POST["email"], 'password' => password_hash($_POST["password"], PASSWORD_DEFAULT)]);
+
+				header("Location: /login.php?registered=1");
+
+				exit;
+			} catch (PDOException $e) {
+				handleError("Impossible d'enregistrer le compte.");
+			}
+		}
+	} else {
+		$erreurForm[] = "Information incomplète.";
 	}
 }
 

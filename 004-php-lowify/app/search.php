@@ -24,8 +24,8 @@ if (false === isset($_GET["query"]) || 0 === strlen(htmlspecialchars($_GET["quer
 	handleError("Recherche invalide ou mal formaté.");
 }
 
-$query = htmlspecialchars($_GET["query"]);
-$like = "%".htmlspecialchars($_GET["query"]."%");
+$query = $_GET["query"];
+$like = "%".$_GET["query"]."%";
 
 // Search Artist
 $searchArtists = [];
@@ -87,6 +87,8 @@ foreach ($searchAlbums as $searchAlbum) {
 	$searchAlbumList .= renderAlbumCard($searchAlbum);
 }
 
+$queryAffichage = htmlspecialchars($_GET["query"]);
+
 $renderHeader = renderHeader("$query");
 
 $searchArtistNothing = 0 === strlen($searchArtistList) ? "Aucune correspondance trouvée." : "";
@@ -106,7 +108,7 @@ $html = <<<HTML
 
 		<section class="px-6 pt-4">
 			<p class="text-sm text-[#b3b3b3]">Résultats de la recherche</p>
-			<h1 class="mt-1 text-3xl md:text-5xl font-black tracking-tight break-words">« $query »</h1>
+			<h1 class="mt-1 text-3xl md:text-5xl font-black tracking-tight break-words">« $queryAffichage »</h1>
 		</section>
 
 		<section class="px-6 pt-8 scroll-mt-20" id="artistes">
