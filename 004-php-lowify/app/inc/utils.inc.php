@@ -1,11 +1,15 @@
 <?php
 
-function handleError(string $message): string {
+function handleError(string $message): never {
 	header("Location: /error.php?message=" . urlencode($message));
 	exit;
 }
 
 function validateIntInput(mixed $input): null|int {
+	if (true !== is_string($input)) {
+		return null;
+	}
+
 	$sanitized = htmlspecialchars($input ?? "");
 
 	$validateInt = filter_var($sanitized, FILTER_VALIDATE_INT);
@@ -15,7 +19,7 @@ function validateIntInput(mixed $input): null|int {
 		null;
 }
 
-function monthly_listeners(int $number): string {
+function monthly_listeners(int $number): string|int {
 	if ($number >= 1000 && $number <= 999999) {
 		$number = round($number / 1000, 1);
 

@@ -27,14 +27,14 @@ $registeredMessage = (true === isset($_GET["registered"]) && 1 === validateIntIn
 
 $erreurForm = [];
 
-if (true === isset($_POST["email"])) {
+if (true === isset($_POST["email"]) && is_string($_POST["email"])) {
 	$valueForm = htmlspecialchars($_POST["email"]);
 } else {
 	$valueForm = "";
 }
 
 if ("POST" === $_SERVER["REQUEST_METHOD"]) {
-	if (isset($_POST["email"], $_POST["password"])) {
+	if (isset($_POST["email"], $_POST["password"]) && is_string($_POST["email"]) && is_string($_POST["password"])) {
 		$login = [];
 		try {
 			$login = $db->executeQuery(<<<SQL

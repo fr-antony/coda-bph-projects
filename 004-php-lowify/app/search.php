@@ -20,7 +20,7 @@ try {
 
 $query = null;
 
-if (false === isset($_GET["query"]) || 0 === strlen(htmlspecialchars($_GET["query"]))) {
+if (false === isset($_GET["query"]) || false === is_string($_GET["query"]) || 0 === strlen(htmlspecialchars($_GET["query"]))) {
 	handleError("Recherche invalide ou mal formaté.");
 }
 

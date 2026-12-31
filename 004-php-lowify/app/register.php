@@ -25,14 +25,14 @@ try {
 
 $erreurForm = [];
 
-if (true === isset($_POST["email"])) {
+if (true === isset($_POST["email"]) && is_string($_POST["email"])) {
 	$valueForm = htmlspecialchars($_POST["email"]);
 } else {
 	$valueForm = "";
 }
 
 if ("POST" === $_SERVER["REQUEST_METHOD"]) {
-	if (isset($_POST["email"], $_POST["password"], $_POST["confirm-password"])) {
+	if (isset($_POST["email"], $_POST["password"], $_POST["confirm-password"]) && is_string($_POST["email"]) && is_string($_POST["password"]) && is_string($_POST["confirm-password"])) {
 		if (!filter_var($_POST["email"], FILTER_VALIDATE_EMAIL)) {
 			$erreurForm[] = "E-mail invalide";
 		}
